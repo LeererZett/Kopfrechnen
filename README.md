@@ -1,5 +1,7 @@
 # Kopfrechnen-Generator
 
+Programm von R. Zimmermann, erstellt mit Unterstützung von KI. Die Aufgaben werden automatisch erzeugt. Lizenz: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de).
+
 Dieses Projekt generiert dynamische Arbeitsblätter (inklusive Lösungsblätter) für das Kopfrechnen. 
 
 ## Aufgabenverteilung Klasse 5 (45 Aufgaben)
@@ -47,3 +49,9 @@ Regler **„Anteil schwerer Aufgaben“** (Standard 40 %): Jede Aufgabenart hat 
 Ausklammern ist zurzeit nicht als Regler eingebaut (Baustein `genAusklammern` steht noch im Code).
 
 Gibt es für eine Aufgabenart nicht genug verschiedene Aufgaben, zeigt das Programm einen Hinweis. Lange Aufgaben werden automatisch etwas kleiner gesetzt, damit Platz zum Schreiben bleibt.
+
+## Übung oder Leistungskontrolle
+Oben schaltest du zwischen **Übung** und **Leistungskontrolle (mit Note)** um. Bei der Übung steht unten „Richtig: ___ / Anzahl“, bei der Leistungskontrolle ein Kasten mit „Punkte: ___ / Anzahl“ und „Note: ___“. Die Aufgaben bleiben beim Umschalten gleich.
+
+## Lizenz
+Kopfrechen-Generator · Programm: R. Zimmermann, erstellt mit Unterstützung von KI · Aufgaben werden automatisch erzeugt · [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de) (Namensnennung, nicht kommerziell, Weitergabe unter gleichen Bedingungen). Der Hinweis steht nur auf dem Lösungsblatt, nicht auf dem Schülerblatt.
