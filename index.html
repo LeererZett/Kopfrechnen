@@ -149,18 +149,19 @@
 
     KLASSE 9 (Standard: 60 Aufgaben, 4 Spalten, überarbeitet 2026-11-29):
     Regler "Anteil schwerer Aufgaben" (Standard 40 %) mischt leichte und schwere Aufgaben.
-    - 4x Quadrat & Wurzel (leicht: 11 bis 20 und 25; schwer: mit Komma, z. B. 0,12^2, \sqrt{0,0049})
-    - 7x Terme zusammenfassen (höchstens 3 Glieder, Ergebnis höchstens 2 Glieder; schwer: zwei Variablen, Kommazahlen, x^2)
-    - 6x Ausmultiplizieren, z. B. 3(x + 4) = 3x + 12 (schwer: -3(2x - 7), x(x + 5), 0,5(4x + 6))
-    - 4x Terme mal / geteilt, z. B. 4 · 3x, 18x : 3 (schwer: -7b · 5b, 0,9x · 4; kein Geteilt mit Hochzahl)
-    - 6x Wert eines Terms, z. B. x = -3: 2x + 7 (schwer: x^2 - 3x, Kommazahlen, 4(x - 3))
-    - 6x Rationale Zahlen + und - (schwer: Kommazahlen, drei Zahlen, größere Zahlen)
-    - 5x Rationale Zahlen · und : (schwer: Kommazahlen, drei Faktoren)
-    - 7x Kommazahlen + - · : (leicht: 0,7 · 8, 4,8 : 6; schwer: 1,2 · 0,3, 0,56 : 0,7, 10 - 3,45)
-    - 4x Mal/geteilt durch 10 und 100 (kein mal 0,1 oder 0,01)
-    - 3x Einmaleins (leicht: Reihen 6-9, 11, 12; schwer: 17 · 6, 70 · 80, 13 · 14)
-    - je 2x Einheiten umrechnen: Länge, Masse, Fläche, Volumen (nur in die benachbarte Einheit; bei Volumen nur dm^3 = l als Wechsel)
-    Ausklammern ist als Baustein (genAusklammern) noch im Code, aber nicht mehr als Regler eingebaut.
+    - 4x Quadrat & Wurzel 1 bis 20 und 25 (schwer: 13 bis 20 und 25)
+    - 4x Quadrat & Wurzel mit Komma/Nullen, z. B. 0,7^2, \sqrt{2500} (schwer auch \sqrt{0,0049})
+    - 6x Terme zusammenfassen (höchstens 3 Glieder, Ergebnis höchstens 2)
+    - 6x Ausmultiplizieren, z. B. 3(x + 4) (schwer: -3(2x - 7), x(x + 5), a(b + 3), 0,5(4x + 6))
+    - 4x Terme mal / geteilt, z. B. 4 · 3x, 18x : 3 (schwer: -7b · 5b; kein Geteilt mit Hochzahl)
+    - 6x Wert eines Terms, z. B. x = -3: 2x + 7
+    - 5x Rationale Zahlen + und -
+    - 5x Rationale Zahlen · und :
+    - 6x Kommazahlen + - · :
+    - 4x Mal/geteilt durch 10 und 100
+    - 2x Einmaleins bis zur 12er-Reihe (schwer: 11er/12er-Reihe, 70 · 80, 120 · 7)
+    - je 2x Einheiten umrechnen: Länge, Masse, Fläche, Volumen (nur benachbarte Einheiten; Volumen nur dm^3 = l als Wechsel)
+    Ausklammern ist als Baustein (genAusklammern) noch im Code, aber nicht als Regler eingebaut.
     ====================================================================
     */
 
@@ -272,21 +273,23 @@
       return [v1, v2].sort().join('');
     }
 
-    // ---------- Quadrat & Wurzel ----------
+    // ---------- Quadratzahlen und Wurzeln 1 bis 20 und 25 ----------
     function genQuadWurzel9(hard) {
-      if (hard) {
-        // mit Komma oder Nullen: 0,12^2   \sqrt{0,0049}   30^2
-        const b = r_choice([2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19, 25]);
-        const k = r_choice([-2, -1, 1]);
-        const val = fmtExact(b, k), sq = fmtExact(b * b, 2 * k);
-        return Math.random() < 0.5
-          ? { q: `${val}^2 =`, a: sq, canon: `qr_shift_${b}_${k}` }
-          : { q: `\\sqrt{${sq}} =`, a: val, canon: `qr_shift_${b}_${k}` };
-      }
-      const b = r_choice([11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 25]);
+      const pool = hard ? [13, 14, 15, 16, 17, 18, 19, 20, 25] : [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 25];
+      const b = r_choice(pool);
       return Math.random() < 0.5
         ? { q: `${b}^2 =`, a: b * b, canon: `qr_base_${b}` }
         : { q: `\\sqrt{${b * b}} =`, a: b, canon: `qr_base_${b}` };
+    }
+
+    // ---------- dasselbe mit verschobenem Komma: 0,7^2   \sqrt{2500}   \sqrt{0,0049} ----------
+    function genQuadWurzelKomma(hard) {
+      const b = r_choice([2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19, 25]);
+      const k = r_choice(hard ? [-2, -1, 1] : [-1, 1]);
+      const val = fmtExact(b, k), sq = fmtExact(b * b, 2 * k);
+      return Math.random() < 0.5
+        ? { q: `${val}^2 =`, a: sq, canon: `qr_shift_${b}_${k}` }
+        : { q: `\\sqrt{${sq}} =`, a: val, canon: `qr_shift_${b}_${k}` };
     }
 
     // ---------- Terme zusammenfassen ----------
@@ -317,9 +320,14 @@
         k = r(2, 9) * r_choice([1, 1, -1]);
         inner = [{ c: 1, v }, { c: nz(2, 12), v: '' }];
       } else {
-        const typ = r(0, 3);
+        const typ = r_choice([0, 1, 1, 2, 3]); // Variable vor der Klammer öfter
         if (typ === 0) { k = nz(2, 9); inner = [{ c: r(2, 9), v }, { c: nz(2, 12), v: '' }]; }
-        else if (typ === 1) { k = r_choice([1, 1, r(2, 5)]); fv = v; inner = [{ c: r_choice([1, r(2, 5)]), v }, { c: nz(2, 9), v: '' }]; }
+        else if (typ === 1) {
+          // Variable vor der Klammer: x(x + 5) = x^2 + 5x   oder   a(b + 3) = ab + 3a
+          k = r_choice([1, 1, r(2, 5), -1]); fv = v;
+          const w = Math.random() < 0.5 ? v : otherVar(v);
+          inner = [{ c: r_choice([1, 1, r(2, 5)]), v: w }, { c: nz(2, 9), v: '' }];
+        }
         else if (typ === 2) {
           const f = r_choice([[0.5, 2], [0.25, 4], [0.2, 5], [1.5, 2]]);
           k = f[0]; inner = [{ c: r(1, 6) * f[1], v }, { c: nz(1, 6) * f[1], v: '' }];
@@ -500,9 +508,9 @@
       if (!hard) { a = r_choice([6, 7, 8, 9, 11, 12]); b = r_choice([6, 7, 8, 9, 11, 12]); }
       else {
         const typ = r(0, 2);
-        if (typ === 0) { a = r_choice([13, 14, 15, 16, 17, 18, 19, 25]); b = r(3, 9); }
-        else if (typ === 1) { a = r(3, 9) * 10; b = r(3, 9) * 10; }
-        else { a = r(11, 15); b = r(11, 15); }
+        if (typ === 0) { a = r_choice([11, 12]); b = r(3, 12); }          // 11er- und 12er-Reihe
+        else if (typ === 1) { a = r(3, 9) * 10; b = r(3, 9) * 10; }      // 70 · 80
+        else { a = r(6, 12) * 10; b = r(6, 9); }                          // 120 · 7
       }
       if (Math.random() < 0.5) {
         return Math.random() < 0.5 ? { q: `${a} \\cdot ${b} =`, a: fmtExact(a * b, 0), canon: pairKey('m9', a, b) }
@@ -590,16 +598,17 @@
         defaultTarget: 60,
         hardShare: 40,
         categories: [
-          { id: "c9_qw", label: "Quadrat & Wurzel (auch Komma)", default: 4, gen: genQuadWurzel9 },
-          { id: "c9_term_z", label: "Terme zusammenfassen", default: 7, gen: genZusammenfassen },
+          { id: "c9_qw", label: "Quadrat & Wurzel (1–20, 25)", default: 4, gen: genQuadWurzel9 },
+          { id: "c9_qwk", label: "Quadrat & Wurzel mit Komma/Nullen", default: 4, gen: genQuadWurzelKomma },
+          { id: "c9_term_z", label: "Terme zusammenfassen", default: 6, gen: genZusammenfassen },
           { id: "c9_term_m", label: "Ausmultiplizieren", default: 6, gen: genAusmultiplizieren },
           { id: "c9_term_md", label: "Terme mal / geteilt", default: 4, gen: genTermMalDurch },
           { id: "c9_term_w", label: "Wert eines Terms", default: 6, gen: genTermwert },
-          { id: "c9_rat_pm", label: "Rationale Zahlen (+ −)", default: 6, gen: genRatPlusMinus },
+          { id: "c9_rat_pm", label: "Rationale Zahlen (+ −)", default: 5, gen: genRatPlusMinus },
           { id: "c9_rat_md", label: "Rationale Zahlen (· :)", default: 5, gen: genRatMalDurch },
-          { id: "c9_komma", label: "Kommazahlen (+ − · :)", default: 7, gen: genKomma },
+          { id: "c9_komma", label: "Kommazahlen (+ − · :)", default: 6, gen: genKomma },
           { id: "c9_zp", label: "Mal/geteilt durch 10 und 100", default: 4, gen: genZehnerpot },
-          { id: "c9_1x1", label: "Einmaleins (auch über 10)", default: 3, gen: gen1x1_9 },
+          { id: "c9_1x1", label: "Einmaleins (bis 12er-Reihe)", default: 2, gen: gen1x1_9 },
           { id: "c9_u_l", label: "Einheiten: Länge", default: 2, gen: h => genEinheit('laenge', h) },
           { id: "c9_u_m", label: "Einheiten: Masse", default: 2, gen: h => genEinheit('masse', h) },
           { id: "c9_u_f", label: "Einheiten: Fläche", default: 2, gen: h => genEinheit('flaeche', h) },
