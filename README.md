@@ -51,7 +51,7 @@ Ausklammern ist zurzeit nicht als Regler eingebaut (Baustein `genAusklammern` st
 Gibt es für eine Aufgabenart nicht genug verschiedene Aufgaben, zeigt das Programm einen Hinweis. Lange Aufgaben werden automatisch etwas kleiner gesetzt, damit Platz zum Schreiben bleibt.
 
 ## Übung oder Leistungskontrolle
-Oben schaltest du zwischen **Übung** und **Leistungskontrolle (mit Note)** um. Bei der Übung steht unten „Richtig: ___ / Anzahl“, bei der Leistungskontrolle ein Kasten mit „Punkte: ___ / Anzahl“ und „Note: ___“. Die Aufgaben bleiben beim Umschalten gleich.
+Oben schaltest du zwischen **Übung** und **Leistungskontrolle (mit Note)** um. Oben links trägt der Schüler Name, Klasse und Datum ein, oben rechts die Lehrkraft: bei der Übung „Richtig: ___ / Anzahl“, bei der Leistungskontrolle „Punkte: ___ / Anzahl“, ein größeres Feld für die Note (Platz für Note und Kürzel der Lehrkraft). Die Aufgaben bleiben beim Umschalten gleich.
 
 ## Lizenz
 Kopfrechen-Generator · Programm: R. Zimmermann, erstellt mit Unterstützung von KI · Aufgaben werden automatisch erzeugt · [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de) (Namensnennung, nicht kommerziell, Weitergabe unter gleichen Bedingungen). Der Hinweis steht nur auf dem Lösungsblatt, nicht auf dem Schülerblatt.

@@ -37,8 +37,20 @@
     .success { color: #2e7d32; }
 
     .page { background: white; padding: 10mm; box-shadow: 0 0 10px rgba(0,0,0,0.1); margin-bottom: 20px; box-sizing: border-box; width: 297mm; height: 210mm; }
-    .header { display: flex; justify-content: space-between; font-size: 13pt; border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 15px; }
-    .header-title { text-align: center; font-size: 16pt; font-weight: bold; margin-bottom: 15px; }
+    .sheet-head { display: flex; align-items: stretch; border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 12px; }
+    .student { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding-right: 20px; }
+    .sheet-title { font-size: 18pt; font-weight: bold; }
+    .solution-head .sheet-title { text-align: center; width: 100%; }
+    .field-row { display: flex; gap: 25px; font-size: 12pt; margin-top: 12px; }
+    .field { display: flex; align-items: flex-end; white-space: nowrap; }
+    .field .line { border-bottom: 1px solid #000; height: 1.3em; margin-left: 6px; }
+    .teacher { width: 78mm; border-left: 1px solid #888; padding-left: 14px; font-size: 12pt;
+               display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; }
+    .teacher .caption { font-size: 8pt; color: #666; letter-spacing: 0.5px; text-transform: uppercase; }
+    .teacher .field .line { flex: 1; }
+    .teacher .field, .field.grow { width: 100%; }
+    .teacher .field.big { font-size: 14pt; font-weight: bold; }
+    .teacher .field.big .line { height: 2em; }
     .grid { display: grid; column-gap: 25px; }
     .task { display: flex; align-items: center; }
     .dots { flex-grow: 1; border-bottom: 2px dotted #000; margin-left: 10px; height: 1em; }
@@ -785,6 +797,14 @@
     // zum Schreiben bleiben, auf dem Lösungsblatt soll nichts über die Spalte ragen.
     function fitLongTasks() {
       const pages = document.querySelectorAll('#pages-container .page');
+      pages.forEach(p => {
+        const grid = p.querySelector('.grid');
+        let gap = parseFloat(grid.style.rowGap);
+        while (p.scrollHeight > p.clientHeight && gap > 2) {
+          gap -= 1;
+          grid.style.rowGap = gap + 'px';
+        }
+      });
       const minDots = 60; // ca. 1,6 cm Schreibplatz
       pages[0].querySelectorAll('.task').forEach(t => {
         const dots = t.querySelector('.dots');
@@ -809,14 +829,35 @@
       const cols = layout.cols;
       const rows = Math.ceil(tasks.length / cols);
 
-      const title = document.createElement('div');
-      title.className = 'header-title';
-      title.innerText = showAnswers ? 'Kopfrechenaufgaben – Lösungsblatt' : 'Kopfrechenaufgaben';
-      page.appendChild(title);
-
       const header = document.createElement('div');
-      header.className = 'header';
-      header.innerHTML = `<span>Name: _____________________________</span><span>Klasse: _______</span><span>Datum: ____________</span>`;
+      header.className = 'sheet-head';
+      const field = (label, width, cls = '', suffix = '') =>
+        `<div class="field ${cls}">${label}<span class="line" style="${width ? 'width:' + width : 'flex:1'}"></span>${suffix ? '<span style="margin-left:6px">' + suffix + '</span>' : ''}</div>`;
+      if (showAnswers) {
+        header.classList.add('solution-head');
+        header.innerHTML = `<div class="sheet-title">Kopfrechenaufgaben – Lösungsblatt</div>`;
+      } else {
+        // links: trägt der Schüler ein
+        const student = `<div class="student">
+            <div class="sheet-title">Kopfrechenaufgaben</div>
+            <div>
+              <div class="field-row">${field('Name:', '', 'grow')}</div>
+              <div class="field-row">${field('Klasse:', '25mm')}${field('Datum:', '40mm')}</div>
+            </div>
+          </div>`;
+        // rechts: trägt die Lehrkraft ein
+        const teacher = isLK()
+          ? `<div class="teacher">
+              <div class="caption">Bewertung</div>
+              ${field('Punkte:', '22mm', '', '/ ' + tasks.length)}
+              ${field('Note:', '', 'big')}
+            </div>`
+          : `<div class="teacher">
+              <div class="caption">Auswertung</div>
+              ${field('Richtig:', '22mm', 'big', '/ ' + tasks.length)}
+            </div>`;
+        header.innerHTML = student + teacher;
+      }
       page.appendChild(header);
 
       const grid = document.createElement('div');
@@ -881,7 +922,7 @@
         footer.style.borderTop = 'none';
       }
 
-      // unten: Lizenzhinweis nur auf dem Lösungsblatt, rechts Punkte (bei Leistungskontrolle mit Note)
+      // unten: Lizenzhinweis nur auf dem Lösungsblatt (Punkte und Note stehen oben rechts)
       const bottom = document.createElement('div');
       bottom.className = 'bottom-row';
       if (showAnswers) {
@@ -890,18 +931,7 @@
         lic.innerText = LICENSE_TEXT;
         bottom.appendChild(lic);
       }
-      if (!showAnswers) {
-        const score = document.createElement('div');
-        if (isLK()) {
-          score.className = 'score-box lk';
-          score.innerHTML = `<span>Punkte: _______ / ${tasks.length}</span><span>Note: _______</span>`;
-        } else {
-          score.className = 'score-box';
-          score.innerHTML = `<span>Richtig: _______ / ${tasks.length}</span>`;
-        }
-        bottom.appendChild(score);
-      }
-      footer.appendChild(bottom);
+      if (showAnswers) footer.appendChild(bottom);
       page.appendChild(footer);
 
       return page;
