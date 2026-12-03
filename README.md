@@ -39,13 +39,12 @@ Regler **„Anteil schwerer Aufgaben“** (Standard 40 %): Jede Aufgabenart hat 
 * **6x** Terme zusammenfassen (höchstens 3 Glieder, im Ergebnis höchstens 2; schwer: zwei Variablen, Kommazahlen, x²)
 * **6x** Ausmultiplizieren, z. B. 3(x + 4) = 3x + 12 (schwer: −3(2x − 7), x(x + 5) = x² + 5x, a(b + 3) = ab + 3a, 0,5(4x + 6))
 * **4x** Terme mal / geteilt, z. B. 4 · 3x, 18x : 3 (schwer: −7b · 5b = −35b², 0,9x · 4; kein Geteilt mit Hochzahl)
-* **6x** Wert eines Terms, z. B. x = −3: 2x + 7 (schwer: x² − 3x, Kommazahlen, 4(x − 3))
-* **5x** Rationale Zahlen + und − (schwer: Kommazahlen, drei Zahlen, größere Zahlen)
-* **5x** Rationale Zahlen · und : (schwer: Kommazahlen, drei Faktoren)
-* **6x** Kommazahlen + − · : (leicht: 0,7 · 8, 4,8 : 6; schwer: 1,2 · 0,3, 0,56 : 0,7, 10 − 3,45)
+* **6x** Wert eines Terms, geschrieben als „x = −3 | 2x + 7 =“ (senkrechter Strich statt Doppelpunkt; schwer: x² − 3x, Kommazahlen, 4(x − 3))
+* **8x** Rationale Zahlen + und −, ganze Zahlen und Kommazahlen (leicht: −12 + 7, 3,7 + 4,6; schwer: 2,8 + 0,75, 10 − 3,45, −8 + 5 − 9)
+* **8x** Rationale Zahlen · und :, ganze Zahlen und Kommazahlen (leicht: −7 · 8, −56 : 7, 0,7 · 8, 4,8 : 6; schwer: 1,2 · 0,3, 11er-/12er-Reihe, 0,25 · 16). Geteilt wird nur durch ganze Zahlen, nie durch Kommazahlen wie 0,2. Keine Ketten wie 5 · (−6) · (−6).
 * **4x** Mal/geteilt durch 10 und 100 (kein mal 0,1 oder 0,01)
 * **2x** Einmaleins bis zur 12er-Reihe (schwer: 11er- und 12er-Reihe, 70 · 80, 120 · 7)
-* **je 2x** Einheiten umrechnen: Länge, Masse, Fläche, Volumen. Immer nur in die nächstgrößere oder nächstkleinere Einheit. Bei Volumen wird zwischen Kubik und Liter nur bei dm³ = l gewechselt, nicht bei cm³ und ml.
+* **je 2x** Einheiten umrechnen: Länge, Masse, Fläche, Volumen. Immer nur in die nächstgrößere oder nächstkleinere Einheit, ohne Ar (a). Bei Volumen wird zwischen Kubik und Liter nur bei dm³ = l gewechselt, nicht bei cm³ und ml.
 
 Ausklammern ist zurzeit nicht als Regler eingebaut (Baustein `genAusklammern` steht noch im Code).
 

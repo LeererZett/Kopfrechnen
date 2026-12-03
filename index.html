@@ -55,6 +55,7 @@
     .task { display: flex; align-items: center; }
     .dots { flex-grow: 1; border-bottom: 2px dotted #000; margin-left: 10px; height: 1em; }
     .unit { margin-left: 6px; white-space: nowrap; }
+    .unit.cond { font-size: 0.85em; margin-left: 8px; }
     .solution .task span { white-space: nowrap; }
     .page { display: flex; flex-direction: column; }
     .grid { margin-bottom: 8px; }
@@ -154,13 +155,13 @@
     - 6x Terme zusammenfassen (höchstens 3 Glieder, Ergebnis höchstens 2)
     - 6x Ausmultiplizieren, z. B. 3(x + 4) (schwer: -3(2x - 7), x(x + 5), a(b + 3), 0,5(4x + 6))
     - 4x Terme mal / geteilt, z. B. 4 · 3x, 18x : 3 (schwer: -7b · 5b; kein Geteilt mit Hochzahl)
-    - 6x Wert eines Terms, z. B. x = -3: 2x + 7
-    - 5x Rationale Zahlen + und -
-    - 5x Rationale Zahlen · und :
-    - 6x Kommazahlen + - · :
+    - 6x Wert eines Terms, z. B. "x = -3 | 2x + 7 =" (senkrechter Strich; der Doppelpunkt wurde als Rechenzeichen gelesen)
+    - 8x Rationale Zahlen + und - (ganze Zahlen und Kommazahlen; schwer: 2,8 + 0,75, 10 - 3,45, drei Zahlen)
+    - 8x Rationale Zahlen · und : (leicht: ganze Zahlen, 0,7 · 8, 4,8 : 6; schwer: 1,2 · 0,3, 11er/12er-Reihe, 0,25 · 16;
+         geteilt nur durch ganze Zahlen, nie durch 0,2 o. ä.; keine Ketten wie 5 · (-6) · (-6))
     - 4x Mal/geteilt durch 10 und 100
     - 2x Einmaleins bis zur 12er-Reihe (schwer: 11er/12er-Reihe, 70 · 80, 120 · 7)
-    - je 2x Einheiten umrechnen: Länge, Masse, Fläche, Volumen (nur benachbarte Einheiten; Volumen nur dm^3 = l als Wechsel)
+    - je 2x Einheiten umrechnen: Länge, Masse, Fläche, Volumen (nur benachbarte Einheiten; ohne Ar; Volumen nur dm^3 = l als Wechsel)
     Ausklammern ist als Baustein (genAusklammern) noch im Code, aber nicht als Regler eingebaut.
     ====================================================================
     */
@@ -386,7 +387,7 @@
       return { q: `${q} =`, a: ans, canon: `tm_${q}` };
     }
 
-    // ---------- Wert eines Terms:  x = -3:  2x + 7 = 1 ----------
+    // ---------- Wert eines Terms:  x = -3 |  2x + 7 = 1 ----------
     function genTermwert(hard) {
       const v = r_choice(V9);
       let x, terms, termStr, val;
@@ -406,89 +407,90 @@
           termStr = `${fmtNum(k)}(${polyStr([{ c: 1, v }, { c: b, v: '' }])})`; val = k * (x + b);
         }
       }
-      const q = `${v} = ${fmtNum(x)}\\text{:}\\; ${termStr} =`;
-      return { q, a: fmtNum(val), canon: `tw_${q}` };
+      // Wert zum Einsetzen vorne, getrennt durch einen senkrechten Strich (Doppelpunkt wurde als "geteilt" gelesen)
+      const q = `${v} = ${fmtNum(x)}\\;\\big|\\; ${termStr} =`;
+      return { q, a: fmtNum(val), shortAnswer: true, canon: `tw_${q}` };
     }
 
-    // ---------- Rationale Zahlen: Plus und Minus ----------
+    // ---------- Rationale Zahlen: Plus und Minus (ganze Zahlen und Kommazahlen) ----------
+    // Alle Kommazahlen als ganze Zahl m mit Exponent e (Wert = m · 10^e), damit nichts falsch rundet
     function genRatPlusMinus(hard) {
-      let q, val;
-      const typ = hard ? r(0, 2) : -1;
-      if (typ === 1) {
-        const n = [nz(2, 20), nz(2, 20), nz(2, 20)];
-        if (n.every(c => c > 0)) n[r(0, 2)] *= -1;
-        q = polyStr(n.map(c => ({ c, v: '' }))); val = n[0] + n[1] + n[2];
-      } else {
-        let a, b;
-        if (typ === -1) { a = nz(3, 30); b = nz(3, 30); }
-        else if (typ === 0) { a = nz(11, 99) / 10; b = nz(11, 99) / 10; }
-        else { a = nz(25, 150); b = nz(25, 150); }
+      let q, val, ans;
+      const typ = hard ? r_choice([0, 0, 1, 1, 2, 3]) : r_choice([4, 4, 5, 6]);
+      if (typ === 4) {          // -12 + 7   8 - 15   -6 - (-9)
+        let a = nz(3, 30), b = nz(3, 30);
         const plus = Math.random() < 0.5;
         if (plus && a > 0 && b > 0) a = -a;
-        q = `${fmtNum(a)} ${plus ? '+' : '-'} ${parN(b)}`; val = plus ? a + b : a - b;
-      }
-      return { q: `${q} =`, a: fmtNum(val), canon: `rpm_${q}` };
-    }
-
-    // ---------- Rationale Zahlen: Mal und Geteilt ----------
-    function genRatMalDurch(hard) {
-      let q, val;
-      if (!hard) {
-        let a = nz(3, 12), b = nz(3, 12);
-        if (a > 0 && b > 0) { if (Math.random() < 0.5) a = -a; else b = -b; }
-        if (Math.random() < 0.5) { q = `${a} \\cdot ${par(b)}`; val = a * b; }
-        else { q = `${a * b} : ${par(b)}`; val = a; }
-      } else {
-        const typ = r(0, 2);
-        if (typ === 0) { let a; do { a = nz(1, 25); } while (a % 10 === 0); a /= 10; const b = nz(2, 9); q = `${fmtNum(a)} \\cdot ${parN(b)}`; val = a * b; }
-        else if (typ === 1) { const res = nz(2, 9), d = nz(2, 9) / 10; /* nicht durch 0,1 */ q = `${fmtNum(res * d)} : ${parN(d)}`; val = res; }
-        else {
-          let n = [nz(2, 6), nz(2, 6), nz(2, 6)];
-          if (n.every(c => c > 0)) n[r(0, 2)] *= -1;
-          q = `${n[0]} \\cdot ${par(n[1])} \\cdot ${par(n[2])}`; val = n[0] * n[1] * n[2];
-        }
-      }
-      return { q: `${q} =`, a: fmtNum(val), canon: `rmd_${q}` };
-    }
-
-    // ---------- Kommazahlen (+ − · :) ----------
-    // Alle Werte als ganze Zahl m mit Exponent e (Wert = m · 10^e)
-    function genKomma(hard) {
-      let q, ans;
-      const typ = hard ? r(0, 4) : r(5, 8);
-      if (typ === 5) {        // 0,7 · 8
-        const A = r(2, 9), B = r(3, 12);
-        q = Math.random() < 0.5 ? `${fmtExact(A, -1)} \\cdot ${B}` : `${B} \\cdot ${fmtExact(A, -1)}`;
-        ans = fmtExact(A * B, -1);
-      } else if (typ === 6) { // 4,8 : 6
-        const res = r(2, 9), B = r(3, 9);
-        q = `${fmtExact(res * B, -1)} : ${B}`; ans = fmtExact(res, -1);
-      } else if (typ === 7) { // 3,7 + 4,6
+        q = `${a} ${plus ? '+' : '-'} ${par(b)}`; ans = fmtNum(plus ? a + b : a - b);
+      } else if (typ === 5) {   // 3,7 + 4,6
         const a = r(11, 99), b = r(11, 99);
         q = `${fmtExact(a, -1)} + ${fmtExact(b, -1)}`; ans = fmtExact(a + b, -1);
-      } else if (typ === 8) { // 8,3 - 4,7
+      } else if (typ === 6) {   // 8,3 - 4,7
         const a = r(30, 99), b = r(11, a - 5);
         q = `${fmtExact(a, -1)} - ${fmtExact(b, -1)}`; ans = fmtExact(a - b, -1);
-      } else if (typ === 0) { // 1,2 · 0,3
-        const A = r(2, 12), B = r(2, 9), eb = -1;
-        q = `${fmtExact(A, -1)} \\cdot ${fmtExact(B, eb)}`; ans = fmtExact(A * B, -1 + eb);
-      } else if (typ === 1) { // 0,56 : 0,7   4,2 : 0,6
-        const resM = r(2, 9), resE = r_choice([0, 1, -1]), B = r(2, 9), eb = -1;
-        q = `${fmtExact(resM * B, resE + eb)} : ${fmtExact(B, eb)}`; ans = fmtExact(resM, resE);
-      } else if (typ === 2) { // 2,8 + 0,75   10 - 3,45
-        const b = r(101, 999); // alles in Hundertsteln
-        const aH = Math.random() < 0.5 ? r(2, 15) * 100 : r(21, 99) * 10;
+      } else if (typ === 0) {   // -3,5 + 7,2   2,4 - (-5,9)
+        let a = nz(11, 99), b = nz(11, 99);
+        const plus = Math.random() < 0.5;
+        if (a > 0 && b > 0) a = -a;
+        q = `${fmtExact(a, -1)} ${plus ? '+' : '-'} ${par(fmtExact(b, -1))}`;
+        ans = fmtExact(plus ? a + b : a - b, -1);
+      } else if (typ === 1) {   // 2,8 + 0,75   10 - 3,45   (in Hundertsteln)
+        const aH = Math.random() < 0.5 ? r(2, 15) * 100 : r(21, 99) * 10, b = r(101, 999);
         if (Math.random() < 0.5 || aH <= b) { q = `${fmtExact(aH, -2)} + ${fmtExact(b, -2)}`; ans = fmtExact(aH + b, -2); }
         else { q = `${fmtExact(aH, -2)} - ${fmtExact(b, -2)}`; ans = fmtExact(aH - b, -2); }
-      } else if (typ === 3) { // 0,25 · 16   1,5 · 6
-        const f = r_choice([[25, -2], [5, -1], [15, -1], [25, -1], [75, -2]]), n = r(3, 16);
-        q = Math.random() < 0.5 ? `${fmtExact(f[0], f[1])} \\cdot ${n}` : `${n} \\cdot ${fmtExact(f[0], f[1])}`;
-        ans = fmtExact(f[0] * n, f[1]);
-      } else {                // 30 · 0,4   0,3 · 200
-        const A = r(2, 9), ea = -1, B = r(2, 9), eb = r(1, 2);
-        q = `${fmtExact(A, ea)} \\cdot ${fmtExact(B, eb)}`; ans = fmtExact(A * B, ea + eb);
+      } else if (typ === 2) {   // -8 + 5 - 9
+        const n = [nz(2, 20), nz(2, 20), nz(2, 20)];
+        if (n.every(c => c > 0)) n[r(0, 2)] *= -1;
+        q = polyStr(n.map(c => ({ c, v: '' }))); ans = fmtNum(n[0] + n[1] + n[2]);
+      } else {                  // -120 + 75
+        let a = nz(25, 150), b = nz(25, 150);
+        const plus = Math.random() < 0.5;
+        if (plus && a > 0 && b > 0) a = -a;
+        q = `${a} ${plus ? '+' : '-'} ${par(b)}`; ans = fmtNum(plus ? a + b : a - b);
       }
-      return { q: `${q} =`, a: ans, canon: `km_${q}` };
+      return { q: `${q} =`, a: ans, canon: `rpm_${q}` };
+    }
+
+    // ---------- Rationale Zahlen: Mal und Geteilt (ganze Zahlen und Kommazahlen) ----------
+    // leicht: ein Faktor mit höchstens einer Stelle nach dem Komma, der andere ganz
+    // schwer:  zwei Kommazahlen malnehmen, 11er-/12er-Reihe
+    // Geteilt wird immer nur durch eine ganze Zahl (nicht durch 0,2 o. ä.), keine Ketten
+    function genRatMalDurch(hard) {
+      let q, ans;
+      const sgn = () => r_choice([1, -1]);
+      const typ = hard ? r_choice([0, 0, 1, 2, 3]) : r_choice([4, 5, 6, 6, 7]);
+      if (typ === 4) {          // -7 · 8
+        let a = nz(3, 12), b = nz(3, 12);
+        if (a > 0 && b > 0) { if (Math.random() < 0.5) a = -a; else b = -b; }
+        q = `${a} \\cdot ${par(b)}`; ans = fmtNum(a * b);
+      } else if (typ === 5) {   // -56 : 7
+        let a = nz(3, 12), b = nz(3, 12);
+        if (a > 0 && b > 0) { if (Math.random() < 0.5) a = -a; else b = -b; }
+        q = `${a * b} : ${par(b)}`; ans = fmtNum(a);
+      } else if (typ === 6) {   // 0,7 · 8   -1,5 · 4   6 · (-0,4)
+        const A = r(2, 25) * sgn(), B = r(2, 9) * sgn();
+        if (A % 10 === 0) return genRatMalDurch(hard);
+        q = Math.random() < 0.5 ? `${fmtExact(A, -1)} \\cdot ${par(B)}` : `${B} \\cdot ${par(fmtExact(A, -1))}`;
+        ans = fmtExact(A * B, -1);
+      } else if (typ === 7) {   // 4,8 : 6   -7,2 : 8
+        const res = r(2, 9) * sgn(), B = r(2, 9) * sgn();
+        q = `${fmtExact(res * B, -1)} : ${par(B)}`; ans = fmtExact(res, -1);
+      } else if (typ === 0) {   // 1,2 · 0,3   -0,6 · 0,4
+        const A = r(2, 15) * sgn(), B = r(2, 9) * sgn();
+        if (A % 10 === 0) return genRatMalDurch(hard);
+        q = `${fmtExact(A, -1)} \\cdot ${par(fmtExact(B, -1))}`; ans = fmtExact(A * B, -2);
+      } else if (typ === 1) {   // 11er-/12er-Reihe mit Vorzeichen
+        const a = r_choice([11, 12]) * sgn(), b = nz(3, 12);
+        if (Math.random() < 0.5) { q = `${a} \\cdot ${par(b)}`; ans = fmtNum(a * b); }
+        else { q = `${a * b} : ${par(b)}`; ans = fmtNum(a); }
+      } else if (typ === 2) {   // 30 · 0,4   0,25 · 16
+        if (Math.random() < 0.5) { const A = r(2, 9), B = r(2, 9) * 10; q = `${B} \\cdot ${fmtExact(A, -1)}`; ans = fmtExact(A * B, -1); }
+        else { const f = r_choice([[25, -2], [75, -2], [15, -1], [25, -1]]), n = r(3, 12) * sgn(); q = `${fmtExact(f[0], f[1])} \\cdot ${par(n)}`; ans = fmtExact(f[0] * n, f[1]); }
+      } else {                  // 0,56 : 7   -4,8 : 12
+        const res = r(2, 9) * sgn(), B = r_choice([r(3, 9), 11, 12]) * sgn(), e = r_choice([-1, -2]);
+        q = `${fmtExact(res * B, e)} : ${par(B)}`; ans = fmtExact(res, e);
+      }
+      return { q: `${q} =`, a: ans, canon: `rmd_${q}` };
     }
 
     // ---------- Mal/geteilt durch 10 und 100:  4,56 · 100   7 : 100 ----------
@@ -528,8 +530,9 @@
         pairs: [['mm', 'cm'], ['cm', 'dm'], ['dm', 'm'], ['m', 'km']] },
       masse: { u: { mg: 0, g: 3, kg: 6, t: 9 },
         pairs: [['mg', 'g'], ['g', 'kg'], ['kg', 't']] },
-      flaeche: { u: { 'mm^2': 0, 'cm^2': 2, 'dm^2': 4, 'm^2': 6, a: 8, ha: 10, 'km^2': 12 },
-        pairs: [['mm^2', 'cm^2'], ['cm^2', 'dm^2'], ['dm^2', 'm^2'], ['m^2', 'a'], ['a', 'ha'], ['ha', 'km^2']] },
+      // ohne Ar (a): kennen die Schüler nicht (Rückmeldung 2026-12-03)
+      flaeche: { u: { 'mm^2': 0, 'cm^2': 2, 'dm^2': 4, 'm^2': 6, ha: 10, 'km^2': 12 },
+        pairs: [['mm^2', 'cm^2'], ['cm^2', 'dm^2'], ['dm^2', 'm^2'], ['ha', 'km^2']] },
       volumen: { u: { 'mm^3': 0, 'cm^3': 3, 'dm^3': 6, 'm^3': 9, ml: 3, l: 6 },
         pairs: [['mm^3', 'cm^3'], ['cm^3', 'dm^3'], ['dm^3', 'm^3'], ['ml', 'l'], ['dm^3', 'l']] }
     };
@@ -604,9 +607,8 @@
           { id: "c9_term_m", label: "Ausmultiplizieren", default: 6, gen: genAusmultiplizieren },
           { id: "c9_term_md", label: "Terme mal / geteilt", default: 4, gen: genTermMalDurch },
           { id: "c9_term_w", label: "Wert eines Terms", default: 6, gen: genTermwert },
-          { id: "c9_rat_pm", label: "Rationale Zahlen (+ −)", default: 5, gen: genRatPlusMinus },
-          { id: "c9_rat_md", label: "Rationale Zahlen (· :)", default: 5, gen: genRatMalDurch },
-          { id: "c9_komma", label: "Kommazahlen (+ − · :)", default: 6, gen: genKomma },
+          { id: "c9_rat_pm", label: "Rationale Zahlen (+ −), auch Komma", default: 8, gen: genRatPlusMinus },
+          { id: "c9_rat_md", label: "Rationale Zahlen (· :), auch Komma", default: 8, gen: genRatMalDurch },
           { id: "c9_zp", label: "Mal/geteilt durch 10 und 100", default: 4, gen: genZehnerpot },
           { id: "c9_1x1", label: "Einmaleins (bis 12er-Reihe)", default: 2, gen: gen1x1_9 },
           { id: "c9_u_l", label: "Einheiten: Länge", default: 2, gen: h => genEinheit('laenge', h) },
@@ -817,8 +819,9 @@
       const minDots = 60; // ca. 1,6 cm Schreibplatz
       pages[0].querySelectorAll('.task').forEach(t => {
         const dots = t.querySelector('.dots');
+        const need = parseInt(t.dataset.mindots || minDots, 10);
         for (const f of ['0.92em', '0.85em', '0.78em', '0.72em']) {
-          if (dots.clientWidth >= minDots) break;
+          if (dots.clientWidth >= need) break;
           t.style.fontSize = f;
         }
       });
@@ -893,6 +896,7 @@
               mathSpan.innerText = latexStr;
             }
             taskDiv.appendChild(mathSpan);
+            if (taskObj.shortAnswer) taskDiv.dataset.mindots = '40'; // Lösung ist eine kurze Zahl
             
             if (!showAnswers) {
               let dotsDiv = document.createElement('div');
@@ -902,7 +906,8 @@
 
             if (taskObj.unit) {
               let unitSpan = document.createElement('span');
-              unitSpan.className = 'unit';
+              unitSpan.className = taskObj.cond ? 'unit cond' : 'unit';
+              if (taskObj.cond) taskDiv.dataset.mindots = '40'; // Lösung ist eine kurze Zahl
               if (window.katex) katex.render(taskObj.unit, unitSpan, { displayMode: false });
               else unitSpan.innerText = taskObj.unit;
               taskDiv.appendChild(unitSpan);
